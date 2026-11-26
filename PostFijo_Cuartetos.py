@@ -38,8 +38,42 @@ def infijo_a_postfijo(expresion):
         salida.append(pila.pop())
     return "".join(salida)
 
+def postfijo_a_cuartetos(postfijo):
+    operadores = "+-*/^"
+    cuartetos = []
+    pila = []
+
+    for token in postfijo:
+        if token in operadores:
+            op2 = pila.pop()
+            op1 = pila.pop()
+            resultado = "R" + str(len(cuartetos) + 1)
+            cuartetos.append((token, op1, op2, resultado))
+            pila.append((resultado, len(cuartetos)))
+        else:
+            pila.append((token, 0))
+
+    return cuartetos, pila[-1]
+
+
+def mostrar(operando):
+    if operando[1] == 0:
+        return operando[0]
+    return f"F[{operando[1]},4] -> {operando[0]}"
+
+
+def imprimir_cuartetos(cuartetos):
+    print("N | Operador | Operando1 | Operando2 | Resultado")
+    numero = 1
+    for c in cuartetos:
+        print(f"{numero} | {c[0]} | {mostrar(c[1])} | {mostrar(c[2])} | {c[3]}")
+        numero = numero + 1
+
+
 # Pruebas de ejecución
 if __name__ == "__main__":
     ejemplo = "A + B * C ^ D - E"
-    resultado = infijo_a_postfijo(ejemplo)
-    print(f"Infijo: {ejemplo} -> Postfijo: {resultado}")
+    postfijo = infijo_a_postfijo(ejemplo)
+    cuartetos, ultimo = postfijo_a_cuartetos(postfijo)
+    print(f"Infijo: {ejemplo} -> Postfijo: {postfijo}")
+    imprimir_cuartetos(cuartetos)
